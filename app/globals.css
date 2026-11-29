@@ -837,3 +837,8 @@ p {
     inset: 32px 0 0;
   }
 }
+
+.footnote-link {
+  color: var(--secondary);
+  text-decoration: none;
+}

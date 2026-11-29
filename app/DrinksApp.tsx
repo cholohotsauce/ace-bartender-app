@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useCallback, useMemo, useRef, useState } from "react";
 import type { Cocktail } from "@/lib/cocktails";
 import { normalize, type Match } from "@/lib/search";
@@ -452,6 +453,10 @@ function AllView({
       <p className="footnote">
         {list.length} {list.length === 1 ? "drink" : "drinks"}
         {spirit ? ` with ${spirit.toLowerCase()}` : " on the menu"}
+        {" · "}
+        <Link href="/edit" className="footnote-link">
+          Edit menu
+        </Link>
       </p>
     </section>
   );

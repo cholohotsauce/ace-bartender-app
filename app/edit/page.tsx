@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { connection } from "next/server";
 import { currentEditor, isPinConfigured } from "@/lib/auth";
 import { isDatabaseConfigured } from "@/lib/db";
 import { listDrinks } from "@/lib/menu";
@@ -30,6 +31,7 @@ const ago = (iso: string) => {
 };
 
 export default async function EditHome() {
+  await connection(); // always rendered per request: it depends on who is signed in
   if (!isDatabaseConfigured()) return <Setup missing="the database (DATABASE_URL)" />;
   if (!isPinConfigured()) return <Setup missing="the editor PINs (EDITOR_PINS)" />;
   const who = await currentEditor();
