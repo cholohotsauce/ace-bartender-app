@@ -2,7 +2,7 @@
 
 The Ace's cocktail specs, built for the moment you forget half a recipe mid-shift. Type a few letters and the full spec is already on screen. Used behind the bar at The Ace on Roncesvalles, Toronto.
 
-**Live:** https://cholohotsauce.github.io/ace-bartender-app/ (moving to drinks.acecashout.com)
+**Live:** https://drinks.acecashout.com (the old github.io link forwards there)
 
 <p>
   <img src="docs/screenshots/search.jpg" alt="Typing “neg” shows the Negroni recipe as the top match" width="220" />
