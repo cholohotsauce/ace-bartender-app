@@ -1,11 +1,14 @@
+import { getMenu } from "@/lib/menu";
 import { DrinksApp } from "./DrinksApp";
 import { ServiceWorker } from "./components/ServiceWorker";
 
-// The menu ships with the page, so the app works with no signal once it has loaded.
-export default function Page() {
+// The page is built ahead of time with the whole menu inside it, so search is instant and works
+// with no signal. Saving a drink in the editor rebuilds it (revalidatePath in app/edit/actions.ts).
+export default async function Page() {
+  const cocktails = await getMenu();
   return (
     <>
-      <DrinksApp />
+      <DrinksApp cocktails={cocktails} />
       <ServiceWorker />
     </>
   );

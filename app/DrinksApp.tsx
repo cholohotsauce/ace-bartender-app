@@ -2,41 +2,45 @@
 
 import Image from "next/image";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { cocktails } from "@/lib/cocktails";
-import { createSearch, normalize, type Match } from "@/lib/search";
-import { SPIRITS, displayAmount, specOf, type Spec, type Spirit } from "@/lib/spec";
+import type { Cocktail } from "@/lib/cocktails";
+import { normalize, type Match } from "@/lib/search";
+import { SPIRITS, displayAmount, type Spec, type Spirit } from "@/lib/spec";
+import { buildMenu, MenuContext, useMenu } from "./menu";
 import { Glass } from "./components/Glass";
 import { DrinkSheet } from "./components/DrinkSheet";
 import { Icon } from "./components/Icon";
 import { useStoredList, useKeyboardOffset } from "./hooks";
-
-const SPECS = new Map<string, Spec>(cocktails.map((c) => [c.name, specOf(c)]));
-const spec = (name: string) => SPECS.get(name)!;
-const search = createSearch(cocktails);
-const A_TO_Z = [...cocktails]
-  .map((c) => c.name)
-  .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
 
 type Tab = "search" | "favorites" | "all";
 type Open = { list: string[]; index: number; from: Tab };
 
 const EXAMPLES = ["Negroni", "chartreuse", "OF", "negorni", "aperol lemon"];
 
-export function DrinksApp() {
+export function DrinksApp({ cocktails }: { cocktails: Cocktail[] }) {
+  const menu = useMemo(() => buildMenu(cocktails), [cocktails]);
+  return (
+    <MenuContext.Provider value={menu}>
+      <Screens />
+    </MenuContext.Provider>
+  );
+}
+
+function Screens() {
+  const { spec, specs, search, aToZ } = useMenu();
   const [tab, setTab] = useState<Tab>("search");
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
   const [spirit, setSpirit] = useState<Spirit | null>(null);
   const [open, setOpen] = useState<Open | null>(null);
-  const [favorites, setFavorites] = useStoredList("ace-bartender-app:favorites:v1", SPECS);
-  const [recents, setRecents] = useStoredList("ace-bartender-app:recents:v1", SPECS);
+  const [favorites, setFavorites] = useStoredList("ace-bartender-app:favorites:v1", specs);
+  const [recents, setRecents] = useStoredList("ace-bartender-app:recents:v1", specs);
   const inputRef = useRef<HTMLInputElement>(null);
   const keyboardOffset = useKeyboardOffset();
 
-  const results = useMemo(() => search(query), [query]);
+  const results = useMemo(() => search(query), [search, query]);
   const allList = useMemo(
-    () => (spirit ? A_TO_Z.filter((n) => spec(n).spirits.includes(spirit)) : A_TO_Z),
-    [spirit],
+    () => (spirit ? aToZ.filter((n) => spec(n).spirits.includes(spirit)) : aToZ),
+    [spirit, aToZ, spec],
   );
 
   const remember = useCallback(
@@ -212,6 +216,7 @@ function Highlight({ text, query }: { text: string; query: string }) {
 }
 
 function DrinkRow({ name, query = "", via, favorite, onClick }: { name: string; query?: string; via?: string; favorite?: boolean; onClick: () => void }) {
+  const { spec } = useMenu();
   const s = spec(name);
   return (
     <li>
@@ -264,6 +269,7 @@ function SearchView({
   onOpen: (list: string[], index: number) => void;
   onExample: (q: string) => void;
 }) {
+  const { spec } = useMenu();
   if (!query.trim()) {
     return (
       <section className="view">
