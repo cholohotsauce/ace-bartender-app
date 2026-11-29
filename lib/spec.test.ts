@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { cocktails } from './cocktails.ts'
-import { amountToOz, glassOf, parseIngredient, shortAmount, specOf } from './spec.ts'
+import { amountToOz, glassOf, methodOf, parseIngredient, shortAmount, specOf } from './spec.ts'
 
 const byName = (n: string) => specOf(cocktails.find((c) => c.name === n)!)
 
@@ -65,4 +65,12 @@ test('full-recipe amounts use fractions and keep the unit', async () => {
   assert.equal(displayAmount('1.5 oz'), '1½ oz')
   assert.equal(displayAmount('3/4 oz'), '¾ oz')
   assert.equal(displayAmount('3 dashes'), '3 dashes')
+})
+
+test('editor-typed amounts: leading-dot decimals and "Top"', () => {
+  assert.deepEqual(parseIngredient('.75 oz Lime Juice'), { amount: '.75 oz', name: 'Lime Juice', oz: 0.75 })
+  assert.equal(parseIngredient('Top Grapefruit Soda').amount, 'Top')
+  assert.equal(parseIngredient('Topo Chico').amount, '')
+  assert.equal(methodOf('Build over ice. Top with soda. Stir gently.'), 'Build')
+  assert.equal(methodOf('Stir. Serve over a big cube.'), 'Stir')
 })

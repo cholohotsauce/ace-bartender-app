@@ -35,13 +35,13 @@ export type Spec = {
 
 /* ---------------- ingredients ---------------- */
 
-const NUMBER = String.raw`\d+(?:[./]\d+)?`
+const NUMBER = String.raw`(?:\d+(?:[./]\d+)?|\.\d+)` // 1, 1.5, 3/4, .75
 const UNIT = String.raw`oz|ml|dashes|dash|drops|drop|barspoons|barspoon|bsp|tsp|shots?`
 const AMOUNT_RE = new RegExp(
   String.raw`^(${NUMBER}(?:\s*(?:-|or|to)\s*${NUMBER})?(?:\s*(?:${UNIT}))?)\s+(?:of\s+)?(.+)$`,
   'i',
 )
-const WORD_AMOUNT_RE = /^((?:hearty |large )?(?:dash|splash|full dropper|half dropper|barspoon|pinch|nip))\s+(?:of\s+)?(.+)$/i
+const WORD_AMOUNT_RE = /^((?:hearty |large )?(?:dash|splash|full dropper|half dropper|barspoon|pinch|nip)|top(?= ))\s+(?:of\s+)?(.+)$/i
 
 function toNumber(s: string): number {
   if (s.includes('/')) {
@@ -92,7 +92,10 @@ export function splitSteps(instructions: string): string[] {
 export function methodOf(instructions: string): Method {
   const s = instructions.toLowerCase()
   if (s.includes('shake')) return 'Shake'
-  if (s.includes('stir')) return 'Stir'
+  // "Build over ice. … Stir gently." is built: whichever word comes first wins.
+  const stir = s.indexOf('stir')
+  const build = s.indexOf('build')
+  if (stir >= 0 && (build < 0 || stir < build)) return 'Stir'
   return 'Build'
 }
 
@@ -172,7 +175,7 @@ const FRACTIONS: Record<number, string> = { 25: '¼', 50: '½', 75: '¾' }
 /** "0.75 oz" → "¾", "1.25 oz" → "1¼", "3/4 oz" → "¾", "3 dashes" → "3 ds". */
 export function shortAmount(amount: string): string {
   const a = amount.trim()
-  const m = a.match(/^(\d+(?:[./]\d+)?)(?:\s*oz)?$/i)
+  const m = a.match(/^(\d+(?:[./]\d+)?|\.\d+)(?:\s*oz)?$/i)
   if (m) {
     const n = toNumber(m[1])
     const whole = Math.floor(n)
@@ -190,7 +193,7 @@ export function shortAmount(amount: string): string {
 
 /** Amounts for the full recipe: fractions the way specs are written, units kept ("0.75 oz" → "¾ oz"). */
 export function displayAmount(amount: string): string {
-  const m = amount.trim().match(/^(\d+(?:[./]\d+)?)\s*oz$/i)
+  const m = amount.trim().match(/^(\d+(?:[./]\d+)?|\.\d+)\s*oz$/i)
   return m ? `${shortAmount(m[1])} oz` : amount
 }
 
